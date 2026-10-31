@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CheckIcon } from "@/components/Icons";
 import { funnel, printPrices, shipping, site } from "@/config/offers";
 import { formatMoney, openCollection, pairPrice, siteImage, type Img } from "@/lib/catalog";
+import { identitySchema, jsonLd } from "@/lib/seo";
 
 // Funnel step 1: the landing page for the Daylight + Blacklight print pair (formerly on systeme.io).
 
@@ -114,9 +116,15 @@ function CheckList({ items }: { items: string[] }) {
   );
 }
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/", images: ["/assets/mockups/heart-pair-bedroom.jpg"] },
+};
+
 export default function HomePage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(identitySchema()) }} />
       {/* Hero */}
       <section className="relative overflow-hidden">
         <Pic

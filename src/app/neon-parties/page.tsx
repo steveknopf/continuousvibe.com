@@ -2,11 +2,36 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getArtwork } from "@/lib/catalog";
+import { absolute, BRAND_ID, jsonLd, PERSON_ID } from "@/lib/seo";
+
+/** Each show as an event, for Google's event listings. Add the next one here too. */
+const EVENTS = [
+  {
+    "@type": "ExhibitionEvent",
+    name: "Continuous Vibe Neon Party No. 1",
+    description:
+      "A blacklight art show of about 30 neon paintings by Steve Knopf, with live painting and DJs Old Nate, Foxy Grandpa and Sandia.",
+    startDate: "2026-03-28",
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    image: [absolute("/assets/neon-party/group-shot.jpg")],
+    url: absolute("/neon-parties"),
+    location: {
+      "@type": "Place",
+      name: "Tres Litros Beer Company",
+      address: { "@type": "PostalAddress", addressLocality: "Salida", addressRegion: "CO", addressCountry: "US" },
+    },
+    organizer: { "@id": BRAND_ID },
+    performer: { "@id": PERSON_ID },
+  },
+];
 
 export const metadata: Metadata = {
   title: "Neon Parties",
   description:
     "Continuous Vibe Neon Party art shows: blacklight paintings, live painting and DJs. The first was March 28, 2026 at Tres Litros Beer Company in Salida, Colorado.",
+  alternates: { canonical: "/neon-parties" },
+  openGraph: { url: "/neon-parties", images: ["/assets/neon-party/group-shot.jpg"] },
 };
 
 const A = "/assets/neon-party";
@@ -73,6 +98,7 @@ export default function NeonPartiesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(EVENTS) }} />
       <h1 className="text-center text-5xl text-vibe sm:text-6xl">Neon Parties</h1>
       <p className="mt-3 text-center text-mute">Art shows lit the way the paintings were made to be seen.</p>
 

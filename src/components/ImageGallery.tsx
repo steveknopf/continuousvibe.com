@@ -36,7 +36,7 @@ export function ImageGallery({ images, selectedSrc }: { images: Img[]; selectedS
               aria-current={img.src === main.src}
               className={`size-20 overflow-hidden border-2 ${img.src === main.src ? "border-vibe-bright" : "border-transparent opacity-70 hover:opacity-100"}`}
             >
-              <Image src={img.src} alt="" width={160} height={160} className="size-full object-cover" />
+              <Image src={img.src} alt={img.alt} width={160} height={160} className="size-full object-cover" />
             </button>
           ))}
         </div>

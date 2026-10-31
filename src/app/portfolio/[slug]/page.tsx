@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ImageGallery } from "@/components/ImageGallery";
 import { getPortfolioItem, portfolioItems, yearLabel } from "@/lib/catalog";
+import { jsonLd, portfolioPageSchema } from "@/lib/seo";
 
 // A painting that isn't for sale: its photos and story. Paintings for sale live at /store/[slug].
 
@@ -15,7 +16,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/portfolio/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const item = getPortfolioItem(slug);
-  return item ? { title: item.title, description: item.description[0], openGraph: { images: [item.image.src] } } : {};
+  if (!item) return {};
+  const path = `/portfolio/${slug}`;
+  return {
+    title: `${item.title}, Blacklight Painting by Steve Knopf`,
+    description: item.description[0] ?? `${item.title}, a neon blacklight painting by Steve Knopf (${yearLabel(item.years)}).`,
+    alternates: { canonical: path },
+    openGraph: { url: path, images: [item.image.src] },
+  };
 }
 
 export default async function PortfolioItemPage({ params }: PageProps<"/portfolio/[slug]">) {
@@ -26,6 +34,7 @@ export default async function PortfolioItemPage({ params }: PageProps<"/portfoli
 
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(portfolioPageSchema(item)) }} />
       <ImageGallery images={item.images} />
 
       <div>

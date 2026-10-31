@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: { default: "Continuous Vibe — Psychedelic art by Steve Knopf", template: "%s | Continuous Vibe" },
   description:
     "Neon and blacklight acrylic paintings, art prints and stickers by Steve Knopf. Buy a Daylight print from the Open collection and get the Blacklight print half off.",
+  openGraph: { siteName: "Continuous Vibe", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

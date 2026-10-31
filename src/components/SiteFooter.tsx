@@ -2,6 +2,7 @@ import Image from "next/image";
 import { CornerFlames } from "@/components/CornerFlames";
 import { SocialLinks } from "@/components/SiteHeader";
 import { site } from "@/config/offers";
+import { GOOGLE_PROFILE } from "@/lib/seo";
 
 /** One bar the height of the header: logo and sign-off, contact email, social links. */
 export function SiteFooter() {
@@ -15,6 +16,10 @@ export function SiteFooter() {
         </div>
         <p className="text-sm">
           Questions? <a href={`mailto:${site.email}`} className="underline">{site.email}</a>
+          <span className="mx-2 opacity-60">·</span>
+          <a href={GOOGLE_PROFILE} target="_blank" rel="noreferrer" className="underline">
+            Reviews on Google
+          </a>
         </p>
         <SocialLinks />
       </div>

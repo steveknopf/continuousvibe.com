@@ -1,14 +1,46 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { siteImage } from "@/lib/catalog";
+import { identitySchema, jsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Bio" };
+/** Quick facts near the top, in plain words search engines and AI tools can quote. */
+const FACTS: [string, React.ReactNode][] = [
+  ["Artist", "Steve Knopf, the painter behind Continuous Vibe"],
+  ["Based in", "Salida, Colorado"],
+  ["Painting since", "2016"],
+  ["Continuous Vibe", "Started in 2021"],
+  ["Medium", "Fluorescent acrylic and spray paint on canvas, made to glow under blacklight"],
+  ["Studio", "A converted school bus that has taken him across the USA since November 2021"],
+  ["Background", "Self-taught; worked as a welder for six years before painting full time"],
+  [
+    "Shows",
+    <>
+      <Link href="/neon-parties" className="underline">Neon Party No. 1</Link>, March 28, 2026, Tres Litros Beer Company, Salida, Colorado
+    </>,
+  ],
+  [
+    "Available for",
+    <>
+      <Link href="/contact" className="underline">Commissions, murals and live painting</Link> at events
+    </>,
+  ],
+];
+
+export const metadata: Metadata = {
+  title: "About Steve Knopf, Psychedelic Blacklight Artist",
+  description:
+    "Steve Knopf is the psychedelic painter behind Continuous Vibe, based in Salida, Colorado and painting since 2016. He travels in his converted school bus and paints with fluorescent acrylics that come alive under blacklight.",
+  alternates: { canonical: "/bio" },
+  openGraph: { url: "/bio", type: "profile", images: ["/assets/steve/steve-portrait-with-collection.jpg"] },
+};
 
 export default function BioPage() {
   const bus = siteImage("bio-bus", "Steve working in his converted school bus");
   const dancing = siteImage("bio-dancing", "Steve dancing at a festival");
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(identitySchema()) }} />
       <div className="mx-auto max-w-6xl space-y-20 px-4 py-14 sm:px-8">
         <section className="grid items-center gap-10 md:grid-cols-2">
           <Image src={bus.src} alt={bus.alt} width={bus.width} height={bus.height} sizes="(min-width: 768px) 50vw, 100vw" />
@@ -30,6 +62,17 @@ export default function BioPage() {
               USA creating art along the way.
             </p>
           </div>
+        </section>
+        <section aria-labelledby="facts" className="mx-auto max-w-3xl">
+          <h2 id="facts" className="text-2xl text-vibe">Quick facts</h2>
+          <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-[max-content_minmax(0,1fr)]">
+            {FACTS.map(([term, value]) => (
+              <div key={term} className="contents">
+                <dt className="text-mute">{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
         <section className="grid items-center gap-10 md:grid-cols-2">
           <div className="md:order-2">

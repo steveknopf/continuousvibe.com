@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getArtwork, type Img } from "@/lib/catalog";
+import { GOOGLE_PROFILE } from "@/lib/seo";
 import { ContactForm } from "./ContactForm";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Commissions, Murals & Live Painting",
+  description:
+    "Contact Steve Knopf about a commissioned blacklight painting, a mural, or live painting at your event or venue. Send a message and he'll get back to you soon.",
+  alternates: { canonical: "/contact" },
+  openGraph: { url: "/contact", images: ["/assets/contact/steve-live-painting.jpg"] },
+};
 
 /** Steve at work: beside the form on wide screens, under it on phones. */
 const PHOTOS: Img[] = [
@@ -52,7 +59,7 @@ const OVER_RIGHT_CHAIN = "relative right-[calc(max(8.555dvh_-_8rem,0.5rem)_-_2re
  * left to right like a checkerboard. Phones: the photos go in a grid under the form.
  */
 export default function ContactPage() {
-  const painting = (slug: string) => ({ img: blacklightImage(slug), alt: "" });
+  const painting = (slug: string) => ({ img: blacklightImage(slug), alt: blacklightImage(slug).alt });
   const photo = (i: number) => ({ img: PHOTOS[i], alt: PHOTOS[i].alt });
   // The paintings move out over the chains; the photos stay beside the form.
   const left = [painting("decay"), photo(0), painting("threshold-guardian"), photo(2)].map((t, i) => ({
@@ -75,7 +82,13 @@ export default function ContactPage() {
         </div>
         <div>
           <h1 className="text-center text-5xl leading-tight text-vibe sm:text-6xl">Let’s Work Together</h1>
-          <div className="mt-12">
+          <p className="mt-4 text-center text-mute">
+            Commissioned paintings, murals and live painting at your event.{" "}
+            <a href={GOOGLE_PROFILE} target="_blank" rel="noreferrer" className="underline">
+              See my reviews on Google
+            </a>
+          </p>
+          <div className="mt-10">
             <ContactForm />
           </div>
           <div className="mt-14 grid grid-cols-2 gap-4 lg:hidden">
