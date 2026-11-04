@@ -81,6 +81,12 @@ async function ThankYou({ searchParams }: Pick<PageProps<"/thank-you">, "searchP
               <td className="py-4">Shipping</td>
               <td className="py-4 text-right">{shippingCost === 0 ? "Free" : money(shippingCost)}</td>
             </tr>
+            {order.tax > 0 && (
+              <tr className="border-b border-line text-mute">
+                <td className="py-4">Sales tax</td>
+                <td className="py-4 text-right">{money(order.tax)}</td>
+              </tr>
+            )}
           </tbody>
           <tfoot>
             <tr>

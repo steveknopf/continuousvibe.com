@@ -32,6 +32,7 @@ export function receiptText(order: Receipt) {
     ``,
     ...rows(order).map((r) => `${r.name}${r.detail ? ` (${r.detail})` : ""}: ${money(r.amount)}`),
     `Shipping: ${order.shippingCost === 0 ? "Free" : money(order.shippingCost)}`,
+    ...(order.tax > 0 ? [`Sales tax: ${money(order.tax)}`] : []),
     `Total: ${money(order.total)}`,
     ...(order.shipping ? [``, `Shipping to:`, ...address(order)] : []),
     ``,
@@ -66,7 +67,15 @@ export function receiptHtml(order: Receipt) {
         <tr>
           <td class="cv-mute cv-line" style="${cell}color:${MUTE};">Shipping</td>
           <td class="cv-mute cv-line" style="${cell}text-align:right;color:${MUTE};">${order.shippingCost === 0 ? "Free" : money(order.shippingCost)}</td>
-        </tr>
+        </tr>${
+          order.tax > 0
+            ? `
+        <tr>
+          <td class="cv-mute cv-line" style="${cell}color:${MUTE};">Sales tax</td>
+          <td class="cv-mute cv-line" style="${cell}text-align:right;color:${MUTE};">${money(order.tax)}</td>
+        </tr>`
+            : ""
+        }
         <tr>
           <td style="padding-top:14px;text-align:right;"><strong>Total:</strong></td>
           <td style="padding-top:14px;text-align:right;font-size:19px;"><strong>${money(order.total)}</strong></td>

@@ -3,6 +3,7 @@ import { funnel, sizeUpsell, stickerUpsell, versionUpsell } from "@/config/offer
 import { formatOptions, getArtwork, getProduct, inStock, inStore, isListed, pairPrice, productPrice } from "@/lib/catalog";
 import { shippingFor } from "@/lib/shipping";
 import { soldNow } from "@/lib/sold";
+import { salesTax } from "@/lib/tax";
 import { stripe } from "@/lib/stripe";
 import { US_STATES } from "@/lib/us-states";
 
@@ -404,11 +405,12 @@ export async function submitOrder(id: string, origin: string): Promise<SubmitRes
 
   const { lines, total } = finalLines(order);
   await checkOriginals(lines);
+  const tax = await salesTax(order, lines, order.shippingCost);
   const ship = order.shipping;
   const choice = `${order.accepted.size ? "z" : ""}v${order.accepted.version.join("")}${order.accepted.stickers ? "s" : ""}`;
   const pi = await stripe().paymentIntents.create(
     {
-      amount: total,
+      amount: total + tax.amount,
       currency: "usd",
       customer: order.customer,
       payment_method: order.paymentMethod,
@@ -424,6 +426,8 @@ export async function submitOrder(id: string, origin: string): Promise<SubmitRes
         // Kept here rather than in receipt_email, which would make Stripe send its own receipt too.
         email: order.email,
         shipping: String(order.shippingCost),
+        tax: String(tax.amount),
+        ...(tax.calculation ? { tax_calculation: tax.calculation } : {}),
         ...itemMetadata(lines),
       },
     },
@@ -443,6 +447,9 @@ export type Receipt = {
   email: string;
   shipping: Order["shipping"];
   shippingCost: number;
+  /** Sales tax charged (included in `total`), and the Stripe Tax calculation it came from. */
+  tax: number;
+  taxCalculation?: string;
   lines: OrderLine[];
   total: number;
   /** Whether the receipt email has gone out. */
@@ -454,7 +461,7 @@ export async function getReceipt(paymentIntentId: string | undefined): Promise<R
   if (isPreview(paymentIntentId)) {
     const order = previewOrder(paymentIntentId!);
     const { lines, total } = finalLines(order);
-    return { ...order, id: paymentIntentId!, lines: parseLines(itemMetadata(lines)), total, receiptSent: false };
+    return { ...order, id: paymentIntentId!, tax: 0, lines: parseLines(itemMetadata(lines)), total, receiptSent: false };
   }
   if (!paymentIntentId?.startsWith("pi_")) return null;
   try {
@@ -469,6 +476,8 @@ export async function getReceipt(paymentIntentId: string | undefined): Promise<R
         ? { name: pi.shipping.name ?? "", line1: a?.line1 ?? "", city: a?.city ?? "", state: a?.state ?? "", postalCode: a?.postal_code ?? "" }
         : null,
       shippingCost: Number(pi.metadata.shipping ?? 0),
+      tax: Number(pi.metadata.tax ?? 0),
+      taxCalculation: pi.metadata.tax_calculation,
       lines: parseLines(pi.metadata),
       total: pi.amount,
       receiptSent: pi.metadata.receipt_sent === "1",

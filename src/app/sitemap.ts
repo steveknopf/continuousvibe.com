@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/bio", 0.7),
     page("/neon-parties", 0.6),
     page("/contact", 0.6),
+    page("/policies", 0.3),
     ...storeArtworks.map((a) => page(`/store/${a.slug}`, 0.8, a.images.slice(0, 2).map((i) => i.src))),
     ...listedProducts.map((p) => page(`/store/${p.slug}`, 0.5, [p.images[0].src])),
     ...portfolioItems()

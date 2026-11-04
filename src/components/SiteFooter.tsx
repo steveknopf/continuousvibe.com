@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { CornerFlames } from "@/components/CornerFlames";
 import { SocialLinks } from "@/components/SiteHeader";
 import { site } from "@/config/offers";
@@ -20,6 +21,10 @@ export function SiteFooter() {
           <a href={GOOGLE_PROFILE} target="_blank" rel="noreferrer" className="underline">
             Reviews on Google
           </a>
+          <span className="mx-2 opacity-60">·</span>
+          <Link href="/policies" className="underline">
+            Shipping, returns &amp; privacy
+          </Link>
         </p>
         <SocialLinks />
       </div>

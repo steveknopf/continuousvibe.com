@@ -61,6 +61,20 @@ tagged with the original order.
 4. In the Vercel project, open Analytics and enable it. Visitor stats (pages, referrers, countries) show up
    there; no cookie banner is needed.
 
+## Sales tax
+
+Sales tax comes from [Stripe Tax](https://docs.stripe.com/tax) (`src/lib/tax.ts`). The review page works it out
+from the shipping address and adds it to the total, the card is charged that total, and the sale is recorded with
+Stripe so it appears in Stripe's tax reports. The receipt and thank-you page show it on its own line.
+
+Stripe only charges tax where you add a registration, so set up live mode in the Stripe Dashboard → Tax:
+- Head office address: your Salida address.
+- Registrations: Colorado sales tax, and the Colorado retail delivery fee (about $0.30 per delivery in Colorado).
+  Add other states only once you register there.
+
+A refund in the Stripe Dashboard doesn't take the tax back out of the tax reports by itself. After refunding,
+reverse the order's tax transaction with the Tax Transactions API (`create_reversal`, reference = the payment id).
+
 ## Email
 
 Contact form messages and order receipts are sent through [Resend](https://resend.com) from the site's own

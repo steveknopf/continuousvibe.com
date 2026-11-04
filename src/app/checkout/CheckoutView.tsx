@@ -310,10 +310,11 @@ function OrderSummary({ quote }: { quote: Quote }) {
       <div className="border-2 border-line p-5 text-center">
         <p className="font-display text-sun">100% money-back guarantee</p>
         <p className="mt-3 text-sm leading-relaxed">
-          Your purchase is backed by our 30-day unconditional money-back guarantee. If for any reason you&apos;re not
-          100% satisfied with your purchase, just email{" "}
+          Prints are backed by a 30-day unconditional money-back guarantee. If for any reason you&apos;re not 100%
+          satisfied with a print, just email{" "}
           <a href={`mailto:${site.email}`} className="underline">{site.email}</a> and I&apos;ll issue a refund within 24
-          hours directly back to your original payment method.
+          hours directly back to your original payment method. Originals and stickers are final sale.{" "}
+          <Link href="/policies#returns" className="underline">Returns policy</Link>
         </p>
       </div>
     </aside>

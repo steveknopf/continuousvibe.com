@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { formatMoney } from "@/lib/catalog";
 import { finalLines, getOrder } from "@/lib/orders";
+import { salesTax } from "@/lib/tax";
 import { CheckoutSteps, orderParam, OrderNotFound, StepLoading } from "@/components/CheckoutSteps";
 import { RemoveOfferButton, SubmitOrderButton } from "./ReviewButtons";
 
@@ -26,7 +27,9 @@ export default function ReviewPage({ searchParams }: PageProps<"/review">) {
 async function Review({ searchParams }: Pick<PageProps<"/review">, "searchParams">) {
   const order = await getOrder(orderParam(await searchParams));
   if (!order) return <OrderNotFound />;
-  const { lines, total } = finalLines(order);
+  const { lines, total: beforeTax } = finalLines(order);
+  const tax = await salesTax(order, lines, order.shippingCost);
+  const total = beforeTax + tax.amount;
   const ship = order.shipping;
 
   return (
@@ -68,6 +71,12 @@ async function Review({ searchParams }: Pick<PageProps<"/review">, "searchParams
               <td className="py-4">Shipping</td>
               <td className="py-4 text-right">{money(order.shippingCost)}</td>
             </tr>
+            {tax.amount > 0 && (
+              <tr className="border-b border-line text-mute">
+                <td className="py-4">Sales tax</td>
+                <td className="py-4 text-right">{formatMoney(tax.amount)}</td>
+              </tr>
+            )}
           </tbody>
           <tfoot>
             <tr>

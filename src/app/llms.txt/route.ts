@@ -56,6 +56,7 @@ export async function GET() {
 - [Bio](${absolute("/bio")}): ${site.artist}'s story
 - [Neon Parties](${absolute("/neon-parties")}): blacklight art shows with live painting and DJs
 - [Contact](${absolute("/contact")}): commissions, murals and live painting
+- [Policies](${absolute("/policies")}): shipping, returns, privacy and terms of sale
 
 ## Questions
 
