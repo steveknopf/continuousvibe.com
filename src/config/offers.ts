@@ -32,25 +32,38 @@ export const shipping = {
   /** Orders at or above this subtotal ship free. */
   freeOver: 100000,
   /**
-   * Originals are priced one by one from the canvas size, like a carrier quote (estimates; tune to
-   * your real carrier rates). Billable weight = the larger of the estimated real weight and the
-   * box's dimensional weight; cost = baseFee + perPound x billable weight (+ oversizeFee for big boxes).
+   * Originals are priced one by one from the canvas size, at USPS Ground Advantage retail prices for
+   * Zone 7 (Salida to the East Coast, effective Oct 4, 2026), so the rate covers any US address.
+   * See https://pe.usps.com/text/dmm300/Notice123.htm. Billable weight = the larger of the estimated
+   * real weight and the dimensional weight (boxes over 1 cubic foot), plus the fees for long or big boxes.
    */
   originals: {
     /** Inches of padding added around the canvas on each side of the box (total, both sides). */
     boxPadding: 4,
     /** Box depth in inches (canvas plus padding). */
     boxDepth: 4,
-    /** Carrier dimensional-weight divisor (UPS/FedEx use 139). */
-    dimDivisor: 139,
     /** Estimated canvas weight in pounds per square inch, plus the packing materials. */
     poundsPerSqIn: 0.004,
     packingPounds: 2,
-    baseFee: 1500,
-    perPound: 85,
-    /** Boxes whose length + girth exceeds this (inches) pay the large-package fee. */
-    oversizeLengthGirth: 130,
-    oversizeFee: 4000,
+    /** USPS: dimensional weight = cubic inches / 166, only for boxes over 1,728 cubic inches. */
+    dimDivisor: 166,
+    dimOverCubicInches: 1728,
+    /** Zone 7 price in cents for 1 lb, 2 lb, ... 40 lb. */
+    pricePerPound: [
+      1270, 1720, 1970, 2230, 2380, 2575, 2765, 2985, 3215, 3470, 3870, 4140, 4445, 4755, 4940, 5125, 5355, 5590,
+      5685, 5825, 6770, 7430, 7860, 8200, 8530, 9340, 9665, 9940, 10210, 10480, 10735, 11000, 11240, 11495, 11755,
+      11985, 12225, 12470, 12700, 12930,
+    ],
+    /** Fees added for a box longer than 22" / 30", and over 2 cubic feet. */
+    over22Inches: 450,
+    over30Inches: 1000,
+    overTwoCubicFeet: 2100,
+    /**
+     * Boxes over 108" length + girth pay one flat oversized price. USPS takes nothing over 130"; the
+     * paintings that big cost over $1,000 and ship free, so they go by another carrier at Steve's cost.
+     */
+    oversizedLengthGirth: 108,
+    oversizedPrice: 27120,
   },
 };
 

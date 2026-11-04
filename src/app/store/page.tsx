@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { PaintingsGrid } from "./PaintingsGrid";
 import { formatMoney, formatOptions, listedProducts, storeArtworks, type Artwork, type Product } from "@/lib/catalog";
 import { lowestPrintPrice } from "@/lib/seo";
+import { soldOriginals, withSold } from "@/lib/sold";
 
 export const metadata: Metadata = {
   title: "Blacklight Art Prints, Paintings & Stickers",
@@ -43,7 +44,9 @@ function productNote(p: Product) {
   return p.stock !== null && p.stock <= 5 ? `${price} · Only ${p.stock} left` : price;
 }
 
-export default function StorePage() {
+export default async function StorePage() {
+  const sold = await soldOriginals();
+  const artworks = storeArtworks.map((a) => withSold(a, sold));
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
       <h1 className="text-center text-5xl text-vibe">Store</h1>
@@ -67,7 +70,7 @@ export default function StorePage() {
           <h2 className="mb-6 text-3xl">{s.title}</h2>
           {s.id === "art" ? (
             <PaintingsGrid
-              cards={storeArtworks.map((a) => ({
+              cards={artworks.map((a) => ({
                 slug: a.slug,
                 title: a.title,
                 image: a.images[0],

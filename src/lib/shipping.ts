@@ -14,19 +14,23 @@ export function parseInches(size: string): [number, number] | null {
   return w > 0 && h > 0 ? [w, h] : null;
 }
 
-/** Estimated shipping for one original painting, in cents, from its canvas size. */
+/** Shipping for one original painting, in cents, from its canvas size (USPS prices, see offers.ts). */
 export function originalShipping(size: string | null | undefined) {
   const o = shipping.originals;
   const dims = size ? parseInches(size) : null;
   const [w, h] = dims ?? [16, 20];
   const boxL = Math.max(w, h) + o.boxPadding;
   const boxW = Math.min(w, h) + o.boxPadding;
-  const dimWeight = (boxL * boxW * o.boxDepth) / o.dimDivisor;
+  const volume = boxL * boxW * o.boxDepth;
+  if (boxL + 2 * (boxW + o.boxDepth) > o.oversizedLengthGirth) return o.oversizedPrice;
   const realWeight = w * h * o.poundsPerSqIn + o.packingPounds;
-  const billable = Math.ceil(Math.max(dimWeight, realWeight));
-  const oversize = boxL + 2 * (boxW + o.boxDepth) > o.oversizeLengthGirth ? o.oversizeFee : 0;
+  const dimWeight = volume > o.dimOverCubicInches ? volume / o.dimDivisor : 0;
+  const pounds = Math.min(Math.ceil(Math.max(realWeight, dimWeight)), o.pricePerPound.length);
+  const fees =
+    (boxL > 30 ? o.over30Inches : boxL > 22 ? o.over22Inches : 0) +
+    (volume > 3456 ? o.overTwoCubicFeet : 0);
   // Round up to a whole dollar.
-  return Math.ceil((o.baseFee + o.perPound * billable + oversize) / 100) * 100;
+  return Math.ceil((o.pricePerPound[pounds - 1] + fees) / 100) * 100;
 }
 
 export type ShippingLine = { type: "artwork" | "product"; slug: string; format?: string; qty: number };

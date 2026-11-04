@@ -36,11 +36,17 @@ Preview the pages after checkout without Stripe at `/offer/size?order=preview-5x
 
 - **Prices, offers, shipping**: `src/config/offers.ts`. Every page and the checkout read from here.
 - **Products and paintings**: `src/data/artworks.json` (paintings and prints) and `src/data/products.json`
-  (stickers, pins). When an original sells, set its `"available"` to `false`.
+  (stickers, pins). Originals bought on the site mark themselves sold (see below); for one sold elsewhere, set
+  its `"available"` to `false`.
 - **Photos**: `public/assets/`, sorted into `paintings/`, `stickers/`, `pins/`, `mockups/`, `steve/` (any photo with
   Steve in it goes here only) and `other/` (logos, reviewer photos, graphics). Reference them in the JSON as
   `/assets/...` with their width and height.
 - **Page text**: the page files in `src/app/` (e.g. `src/app/page.tsx` for the homepage).
+
+**Sold originals**: when an original is paid for, the site records it in Stripe as a product named
+"<Painting> (original, sold)" (Product catalog in the Stripe Dashboard), and the store shows it as sold within
+seconds (`src/lib/sold.ts`). Checkout also checks Stripe so it can't sell twice. To put one back up for sale (for
+example after a refund), archive or delete that product; the store catches up within a minute or two.
 
 Orders show up in the Stripe Dashboard under Payments with the shipping address. Upsells are separate payments
 tagged with the original order.
@@ -52,6 +58,8 @@ tagged with the original order.
    settings below.
 3. Point the `continuousvibe.com` domain at Vercel. Old Squarespace links redirect automatically
    (`src/data/redirects.json`).
+4. In the Vercel project, open Analytics and enable it. Visitor stats (pages, referrers, countries) show up
+   there; no cookie banner is needed.
 
 ## Email
 

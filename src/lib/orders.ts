@@ -2,6 +2,7 @@ import "server-only";
 import { funnel, sizeUpsell, stickerUpsell, versionUpsell } from "@/config/offers";
 import { formatOptions, getArtwork, getProduct, inStock, inStore, isListed, pairPrice, productPrice } from "@/lib/catalog";
 import { shippingFor } from "@/lib/shipping";
+import { soldNow } from "@/lib/sold";
 import { stripe } from "@/lib/stripe";
 import { US_STATES } from "@/lib/us-states";
 
@@ -89,6 +90,13 @@ export function quote(order: OrderRequest): Quote {
   return { lines, subtotal, shipping: shippingAmount, total: subtotal + shippingAmount };
 }
 
+/** Stops an order for an original that sold after the page was loaded (the pages can be a minute behind). */
+async function checkOriginals(lines: QuoteLine[]) {
+  const slugs = lines.map((l) => (l.ref ?? "").split("|")).filter(([, format]) => format === "original").map(([slug]) => slug);
+  const [taken] = await soldNow(slugs);
+  if (taken) throw new OrderError(`"${getArtwork(taken)?.title ?? taken}" original has already sold.`);
+}
+
 function validCustomer(c: CustomerInfo): CustomerInfo {
   const clean = Object.fromEntries(
     (["name", "email", "line1", "city", "state", "postalCode"] as const).map((k) => [k, String(c?.[k] ?? "").trim()]),
@@ -110,6 +118,7 @@ function validCustomer(c: CustomerInfo): CustomerInfo {
 export async function createSetup(order: OrderRequest, info: CustomerInfo) {
   const q = quote(order);
   const c = validCustomer(info);
+  await checkOriginals(q.lines);
   const ship = {
     name: c.name,
     address: { line1: c.line1, city: c.city, state: c.state, postal_code: c.postalCode, country: "US" },
@@ -394,6 +403,7 @@ export async function submitOrder(id: string, origin: string): Promise<SubmitRes
   if (!order.customer || !order.paymentMethod) throw new OrderError("We couldn't find your saved card. Please check out again.");
 
   const { lines, total } = finalLines(order);
+  await checkOriginals(lines);
   const ship = order.shipping;
   const choice = `${order.accepted.size ? "z" : ""}v${order.accepted.version.join("")}${order.accepted.stickers ? "s" : ""}`;
   const pi = await stripe().paymentIntents.create(

@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Bagel_Fat_One, Newsreader } from "next/font/google";
 import { MailButton } from "@/components/MailButton";
@@ -27,6 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <SiteFooter />
         <MailButton />
+        {/* Visitor stats in the Vercel dashboard (no cookies); only counts on the deployed site. */}
+        <Analytics />
       </body>
     </html>
   );

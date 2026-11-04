@@ -2,14 +2,17 @@ import { FAQ } from "@/config/faq";
 import { funnel, printPrices, shipping, site, stickerUpsell } from "@/config/offers";
 import { formatMoney, listedProducts, productPrice, storeArtworks } from "@/lib/catalog";
 import { absolute, GOOGLE_PROFILE } from "@/lib/seo";
+import { soldOriginals, withSold } from "@/lib/sold";
 
 // /llms.txt: a plain-text summary of the site for AI tools (https://llmstxt.org).
 
-export function GET() {
+export async function GET() {
+  const sold = await soldOriginals();
   const prints = Object.entries(printPrices)
     .map(([size, cents]) => `${size} ${formatMoney(cents)}`)
     .join(", ");
-  const paintings = storeArtworks.map((a) => {
+  const paintings = storeArtworks.map((original) => {
+    const a = withSold(original, sold);
     const sale = [
       a.printSizes.length ? `prints ${a.printSizes.join(", ")}` : "",
       a.original?.available ? `original ${a.original.size ?? ""}`.trim() : "",
