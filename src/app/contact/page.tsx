@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: { url: "/contact", images: ["/assets/contact/steve-live-painting.jpg"] },
 };
 
-/** Steve at work: beside the form on wide screens, under it on phones. */
+/** Steve at work: beside the form on wide screens; on phones two above it and two under it. */
 const PHOTOS: Img[] = [
   { src: "/assets/contact/live-painting-bus.jpg", alt: "Steve live painting under blacklight", width: 810, height: 540 },
   {
@@ -46,6 +46,25 @@ function Tile({ img, alt, className = "" }: { img: Img; alt: string; className?:
   );
 }
 
+/** Phones only: two photos of Steve side by side (two above the form, two below it). */
+function PhonePhotos({ photos, className }: { photos: Img[]; className: string }) {
+  return (
+    <div className={`grid grid-cols-2 gap-4 lg:hidden ${className}`}>
+      {photos.map((p) => (
+        <Image
+          key={p.src}
+          src={p.src}
+          alt={p.alt}
+          width={p.width}
+          height={p.height}
+          sizes="(min-width: 672px) 328px, 50vw"
+          className="aspect-square w-full object-cover"
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
  * Centers a 16rem tile on the side chain (17.11dvh wide, so its middle is 8.555dvh from the screen edge).
  * The shift is measured from where the side column starts (2rem page padding, then the centered 80rem
@@ -56,7 +75,7 @@ const OVER_RIGHT_CHAIN = "relative right-[calc(max(8.555dvh_-_8rem,0.5rem)_-_2re
 
 /**
  * Wide screens: the form sits between two columns of tiles that alternate painting and photo, offset
- * left to right like a checkerboard. Phones: the photos go in a grid under the form.
+ * left to right like a checkerboard. Phones: two photos above the form and two under it.
  */
 export default function ContactPage() {
   const painting = (slug: string) => ({ img: blacklightImage(slug), alt: blacklightImage(slug).alt });
@@ -88,22 +107,11 @@ export default function ContactPage() {
               See my reviews on Google
             </a>
           </p>
+          <PhonePhotos photos={PHOTOS.slice(0, 2)} className="mt-10" />
           <div className="mt-10">
             <ContactForm />
           </div>
-          <div className="mt-14 grid grid-cols-2 gap-4 lg:hidden">
-            {PHOTOS.map((p) => (
-              <Image
-                key={p.src}
-                src={p.src}
-                alt={p.alt}
-                width={p.width}
-                height={p.height}
-                sizes="(min-width: 672px) 328px, 50vw"
-                className="aspect-square w-full object-cover"
-              />
-            ))}
-          </div>
+          <PhonePhotos photos={PHOTOS.slice(2)} className="mt-14" />
         </div>
         <div className={`${side} items-start`}>
           {right.map((t) => (

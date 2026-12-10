@@ -24,12 +24,30 @@ const EVENTS = [
     organizer: { "@id": BRAND_ID },
     performer: { "@id": PERSON_ID },
   },
+  {
+    "@type": "ExhibitionEvent",
+    name: "Continuous Vibe Neon Party No. 2",
+    description:
+      "A blacklight art show by Steve Knopf with live music and live art, featuring IRR3LEVANT.MP3, Foxy Grandpa, DJ Sandia, Fetchko Glass and Gems, Mina Minatattoos and Repair Is Radical.",
+    startDate: "2027-01-23T21:00:00-07:00",
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    image: [absolute("/assets/neon-party/neon-party-2.jpg")],
+    url: absolute("/neon-parties"),
+    location: {
+      "@type": "Place",
+      name: "The Vic",
+      address: { "@type": "PostalAddress", addressLocality: "Salida", addressRegion: "CO", addressCountry: "US" },
+    },
+    organizer: { "@id": BRAND_ID },
+    performer: { "@id": PERSON_ID },
+  },
 ];
 
 export const metadata: Metadata = {
   title: "Neon Parties",
   description:
-    "Continuous Vibe Neon Party art shows: blacklight paintings, live painting and DJs. The first was March 28, 2026 at Tres Litros Beer Company in Salida, Colorado.",
+    "Continuous Vibe Neon Party art shows: blacklight paintings, live painting and DJs. The first was March 28, 2026 at Tres Litros Beer Company; the next is January 23, 2027 at The Vic in Salida, Colorado.",
   alternates: { canonical: "/neon-parties" },
   openGraph: { url: "/neon-parties", images: ["/assets/neon-party/group-shot.jpg"] },
 };
@@ -252,7 +270,20 @@ export default function NeonPartiesPage() {
       {/* Next show */}
       <section className="mx-auto mt-16 max-w-2xl bg-forest px-6 py-10 text-center">
         <p className="text-sm uppercase tracking-widest text-mute">Neon Party No. 2</p>
-        <p className="mt-2 font-display text-4xl text-sun">Coming soon · January 2027</p>
+        <p className="mt-2 font-display text-4xl text-sun">January 23, 2027 · 9 PM</p>
+        <p className="mt-2 text-sm uppercase tracking-widest text-mute">The Vic · Salida, Colorado</p>
+        <p className="mt-4 leading-relaxed">
+          Live music and live art with IRR3LEVANT.MP3, Foxy Grandpa, DJ Sandia, Fetchko Glass and Gems, Mina
+          Minatattoos and Repair Is Radical.
+        </p>
+        <Image
+          src={`${A}/neon-party-2.jpg`}
+          alt="Continuous Vibe Neon Party art show poster: live music, live art, January 23, 9 PM, The Vic, Salida, CO"
+          width={1199}
+          height={1600}
+          sizes="(min-width: 672px) 384px, 100vw"
+          className="mx-auto mt-8 w-full max-w-sm"
+        />
         <p className="mt-4 text-mute">Want a Neon Party at your venue or event?</p>
         <Link
           href="/contact"
