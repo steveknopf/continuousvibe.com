@@ -17,6 +17,8 @@ export const metadata: Metadata = {
     "Neon and blacklight acrylic paintings, art prints and stickers by Steve Knopf. Buy a Daylight print from the Open collection and get the Blacklight print half off.",
   openGraph: { siteName: "Continuous Vibe", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
+  // Google Search Console ownership (HTML tag method). Keep this: Google rechecks it.
+  verification: { google: "nit7iydUl4d3xsFuO1lr-NKyaE1YlRbTHHVmyKZU5j8" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
